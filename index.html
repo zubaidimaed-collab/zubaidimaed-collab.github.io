@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cani.pi</title>
-<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
   body { font-family: Arial, sans-serif; margin: 0; background: #f3eefc; color: #333; }
   header { background: #7b3fe4; color: #fff; padding: 20px; text-align: center; }
@@ -27,25 +26,52 @@
 </header>
 
 <div class="grid">
-  <div class="card"><div class="emoji">🦁</div><h3>الأسد</h3><p>ملك الغابة، يعيش في مجموعات تُسمى القطيع.</p></div>
+  <div class="card"><div class="emoji">🦁</div><h3>الأسد</h3><p>ملك الغابة، يعيش في مجموعات تسمى القطيع.</p></div>
   <div class="card"><div class="emoji">🐘</div><h3>الفيل</h3><p>أكبر حيوان بري، وذاكرته قوية جداً.</p></div>
   <div class="card"><div class="emoji">🦒</div><h3>الزرافة</h3><p>أطول حيوان في العالم، رقبتها طويلة جداً.</p></div>
   <div class="card"><div class="emoji">🐬</div><h3>الدلفين</h3><p>حيوان ذكي يعيش في البحر ويتواصل بالأصوات.</p></div>
-  <div class="card"><div class="emoji">🐯</div><h3>النمر</h3><p>قطّ كبير مخطّط، سباح ماهر.</p></div>
-  <div class="card"><div class="emoji">🐧</div><h3>البطريق</h3><p>طائر لا يطير لكنه يسبح بمهارة.</p></div>
+  <div class="card"><div class="emoji">🐻</div><h3>الدب</h3><p>حيوان قوي وسباح ماهر.</p></div>
+  <div class="card"><div class="emoji">🦜</div><h3>الببغاء</h3><p>طائر ملوّن يقلّد الأصوات بمهارة.</p></div>
 </div>
 
 <script>
-  try { Pi.init({ version: "2.0", sandbox: false
-                }); } catch (e) {}
-  async function loginPi() {
-    try {
-      const auth = await Pi.authenticate(["username"], function(){});
-      document.getElementById("user").textContent = "أهلاً " + auth.user.username;
-    } catch (e) {
-      document.getElementById("user").textContent = "افتح التطبيق من Pi Browser";
-    }
+SIXUgjC2rsfdsVqXjhCR_OhR-CAtCed1YuZ2r7ckQns
+const REDIRECT_URI = "https://zubaidimaed-collab.github.io/";
+
+function loginPi() {
+  const state = crypto.randomUUID();
+  sessionStorage.setItem("pi_oauth_state", state);
+  const url = new URL("https://accounts.pinet.com/oauth/authorize");
+  url.searchParams.set("response_type", "token");
+  url.searchParams.set("client_id", CLIENT_ID);
+  url.searchParams.set("redirect_uri", REDIRECT_URI);
+  url.searchParams.set("scope", "username");
+  url.searchParams.set("state", state);
+  location.href = url.toString();
+}
+
+async function handleCallback() {
+  if (!location.hash.includes("access_token") && !location.hash.includes("error")) return;
+  const p = new URLSearchParams(location.hash.slice(1));
+  const saved = sessionStorage.getItem("pi_oauth_state");
+  sessionStorage.removeItem("pi_oauth_state");
+  history.replaceState(null, "", location.pathname);
+  const el = document.getElementById("user");
+  if (p.get("error") || p.get("state") !== saved) {
+    el.textContent = "فشل تسجيل الدخول";
+    return;
   }
+  try {
+    const r = await fetch("https://api.minepi.com/v2/me", {
+      headers: { Authorization: "Bearer " + p.get("access_token") }
+    });
+    const me = await r.json();
+    el.textContent = "أهلاً " + me.username;
+  } catch (e) {
+    el.textContent = "تعذّر جلب بيانات المستخدم";
+  }
+}
+handleCallback();
 </script>
 </body>
 </html>
