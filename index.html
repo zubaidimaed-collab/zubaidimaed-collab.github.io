@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cani.pi</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f3eefc; color: #333; }
+  header { background: #7b3fe4; color: #fff; padding: 20px; text-align: center; }
+  h1 { margin: 0; }
+  #user { margin-top: 8px; font-size: 14px; }
+  button { background: #f5b82e; border: 0; padding: 10px 18px; border-radius: 8px; font-size: 16px; margin-top: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
+  .card { background: #fff; border-radius: 12px; padding: 14px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.1); }
+  .emoji { font-size: 48px; }
+  .card h3 { margin: 8px 0 4px; }
+  .card p { margin: 0; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Cani.pi 🐾</h1>
+  <div>تعلّم عن الحيوانات</div>
+  <button onclick="loginPi()">تسجيل الدخول بـ Pi</button>
+  <div id="user"></div>
+</header>
+
+<div class="grid">
+  <div class="card"><div class="emoji">🦁</div><h3>الأسد</h3><p>ملك الغابة، يعيش في مجموعات تُسمى القطيع.</p></div>
+  <div class="card"><div class="emoji">🐘</div><h3>الفيل</h3><p>أكبر حيوان بري، وذاكرته قوية جداً.</p></div>
+  <div class="card"><div class="emoji">🦒</div><h3>الزرافة</h3><p>أطول حيوان في العالم، رقبتها طويلة جداً.</p></div>
+  <div class="card"><div class="emoji">🐬</div><h3>الدلفين</h3><p>حيوان ذكي يعيش في البحر ويتواصل بالأصوات.</p></div>
+  <div class="card"><div class="emoji">🐯</div><h3>النمر</h3><p>قطّ كبير مخطّط، سباح ماهر.</p></div>
+  <div class="card"><div class="emoji">🐧</div><h3>البطريق</h3><p>طائر لا يطير لكنه يسبح بمهارة.</p></div>
+</div>
+
+<script>
+  try { Pi.init({ version: "2.0", sandbox: true }); } catch (e) {}
+  async function loginPi() {
+    try {
+      const auth = await Pi.authenticate(["username"], function(){});
+      document.getElementById("user").textContent = "أهلاً " + auth.user.username;
+    } catch (e) {
+      document.getElementById("user").textContent = "افتح التطبيق من Pi Browser";
+    }
+  }
+</script>
+</body>
+</html>
