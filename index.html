@@ -15,6 +15,8 @@
   .emoji{font-size:48px}
   .card h3{margin:8px 0 4px}
   .card p{margin:0;font-size:13px}
+  .like{background:#faf7ff;border:1px solid #e0d4fb;border-radius:20px;padding:6px 14px;font-size:15px;margin-top:10px;cursor:pointer}
+  .like.on{background:#ffe3ec;border-color:#ff7aa2}
 </style>
 </head>
 <body>
@@ -25,16 +27,9 @@
   <div id="user"></div>
 </header>
 
-<div class="grid">
-  <div class="card"><div class="emoji">🦁</div><h3>الأسد</h3><p>ملك الغابة، يعيش في مجموعات تسمى القطيع.</p></div>
-  <div class="card"><div class="emoji">🐘</div><h3>الفيل</h3><p>أكبر حيوان بري، وذاكرته قوية جداً.</p></div>
-  <div class="card"><div class="emoji">🦒</div><h3>الزرافة</h3><p>أطول حيوان في العالم، رقبتها طويلة جداً.</p></div>
-  <div class="card"><div class="emoji">🐬</div><h3>الدلفين</h3><p>حيوان ذكي يعيش في البحر ويتواصل بالأصوات.</p></div>
-  <div class="card"><div class="emoji">🦜</div><h3>الببغاء</h3><p>طائر ملون يقلّد الأصوات بمهارة.</p></div>
-  <div class="card"><div class="emoji">🐻</div><h3>الدب</h3><p>حيوان قوي وضخم، يحب العسل وينام في الشتاء.</p></div>
-</div>
-  
-  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<div class="grid" id="grid"></div>
+
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script>
   Pi.init({ version: "2.0", sandbox: true });
 
@@ -49,4 +44,43 @@
       el.textContent = "فشل تسجيل الدخول";
     }
   }
+
+  const animals = [
+    {id:"lion", e:"🦁", n:"الأسد", d:"ملك الغابة، يعيش في مجموعات تسمى القطيع."},
+    {id:"elephant", e:"🐘", n:"الفيل", d:"أكبر حيوان بري، وذاكرته قوية جداً."},
+    {id:"giraffe", e:"🦒", n:"الزرافة", d:"أطول حيوان في العالم، رقبتها طويلة جداً."},
+    {id:"dolphin", e:"🐬", n:"الدلفين", d:"حيوان ذكي يعيش في البحر ويتواصل بالأصوات."},
+    {id:"parrot", e:"🦜", n:"الببغاء", d:"طائر ملون يقلد الأصوات بمهارة."},
+    {id:"bear", e:"🐻", n:"الدب", d:"حيوان قوي وضخم، يحب العسل وينام في الشتاء."}
+  ];
+
+  function loadLikes() {
+    try { return JSON.parse(localStorage.getItem("likes") || "{}"); } catch (e) { return {}; }
+  }
+
+  function render() {
+    const likes = loadLikes();
+    const grid = document.getElementById("grid");
+    grid.innerHTML = "";
+    animals.forEach(function (a) {
+      const on = !!likes[a.id];
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = '<div class="emoji">' + a.e + '</div><h3>' + a.n + '</h3><p>' + a.d + '</p>' +
+        '<button class="like ' + (on ? "on" : "") + '" data-id="' + a.id + '">' + (on ? "❤️" : "🤍") + ' أعجبني</button>';
+      grid.appendChild(card);
+    });
+    grid.querySelectorAll(".like").forEach(function (b) {
+      b.onclick = function () {
+        const l = loadLikes();
+        l[b.dataset.id] = !l[b.dataset.id];
+        try { localStorage.setItem("likes", JSON.stringify(l)); } catch (e) {}
+        render();
+      };
+    });
+  }
+
+  render();
 </script>
+</body>
+</html>
