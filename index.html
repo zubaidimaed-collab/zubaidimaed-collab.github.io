@@ -33,45 +33,20 @@
   <div class="card"><div class="emoji">🦜</div><h3>الببغاء</h3><p>طائر ملون يقلّد الأصوات بمهارة.</p></div>
   <div class="card"><div class="emoji">🐻</div><h3>الدب</h3><p>حيوان قوي وضخم، يحب العسل وينام في الشتاء.</p></div>
 </div>
-
+  
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script>
-const CLIENT_ID = "SIXUgjC2rsfdsVqXjhCR_OhR-CAtCed1YuZ2r7ckQns";
-const REDIRECT_URI = "https://zubaidimaed-collab.github.io/";
+  Pi.init({ version: "2.0", sandbox: true });
 
-function loginPi() {
-  const state = crypto.randomUUID();
-  sessionStorage.setItem("pi_oauth_state", state);
-  const url = new URL("https://accounts.pinet.com/oauth/authorize");
-  url.searchParams.set("response_type", "token");
-  url.searchParams.set("client_id", CLIENT_ID);
-  url.searchParams.set("redirect_uri", REDIRECT_URI);
-  url.searchParams.set("scope", "username");
-  url.searchParams.set("state", state);
-  location.href = url.toString();
-}
+  function onIncompletePaymentFound(payment) {}
 
-async function handleCallback() {
-  if (!location.hash.includes("access_token") && !location.hash.includes("error")) return;
-  const p = new URLSearchParams(location.hash.slice(1));
-  const saved = sessionStorage.getItem("pi_oauth_state");
-  sessionStorage.removeItem("pi_oauth_state");
-  history.replaceState(null, "", location.pathname);
-  const el = document.getElementById("user");
-  if (p.get("error") || p.get("state") !== saved) {
-    el.textContent = "فشل تسجيل الدخول";
-    return;
+  async function loginPi() {
+    const el = document.getElementById("user");
+    try {
+      const auth = await Pi.authenticate(["username"], onIncompletePaymentFound);
+      el.textContent = "أهلاً " + auth.user.username;
+    } catch (e) {
+      el.textContent = "فشل تسجيل الدخول";
+    }
   }
-  try {
-    const r = await fetch("https://api.minepi.com/v2/me", {
-      headers: { Authorization: "Bearer " + p.get("access_token") }
-    });
-    const me = await r.json();
-    el.textContent = "أهلاً " + me.username;
-  } catch (e) {
-    el.textContent = "تعذّر جلب بيانات المستخدم";
-  }
-}
-handleCallback();
 </script>
-</body>
-</html>
